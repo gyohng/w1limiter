@@ -96,3 +96,4 @@ done
 cd "$MYDIR"
 sh ./windows-sign_all.sh
 sh ./windows-sign_aax.sh
+sh ./installer-win/build_installer.sh
