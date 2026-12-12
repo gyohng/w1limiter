@@ -9,7 +9,7 @@ set -e
 # This one is safe to put here, please change in place
 PACE_WCGUID=514A4120-202E-11EF-8A3D-00505692C25A
 
-WRAPTOOL="C:/Program Files (x86)/PACEAntiPiracy/Eden/Fusion/Versions/5/wraptool.exe"
+WRAPTOOL="$(ls "C:/Program Files (x86)/PACEAntiPiracy/Eden/Fusion/Versions/"*/wraptool.exe 2>/dev/null | sed -n '$p')"
 
 set +e
 MYDIR="$(dirname "$0")"
