@@ -104,8 +104,9 @@ endif()
 juce_set_vst2_sdk_path("${CMAKE_CURRENT_LIST_DIR}/../JUCE/modules/juce_audio_processors/format_types/VST3_SDK")
 #juce_set_vst3_sdk_path("${CMAKE_CURRENT_LIST_DIR}/../JUCE/sdks/vst3sdk")
 
-set(HAS_AAX 1)
-if (HAS_AAX)
+# JUCE limits AAX builds to x64 on Windows
+if (APPLE OR (CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT WIN_ARM64))
+    set(HAS_AAX 1)
     set(optAAX AAX)
     set(_optAAX _AAX)
 endif()
@@ -360,9 +361,9 @@ if (APPLE)
     # macOS versions.
 
     if (HAS_AAX)
-        # remove arm64 from AAX
+        # Exclude i386 from AAX
         set(aaxarch ${CMAKE_OSX_ARCHITECTURES})
-        list(REMOVE_ITEM aaxarch arm64)
+        list(REMOVE_ITEM aaxarch i386)
         set_target_properties(${TargetName}_AAX PROPERTIES OSX_ARCHITECTURES "${aaxarch}")
     endif()
 
