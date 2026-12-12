@@ -122,7 +122,7 @@ your own.
 
 Apple's `pkgbuild` and `productbuild` create the macOS installer. There is one component per format,
 and each removes the earlier copy before installing its replacement. AudioUnit, VST3 and AAX are
-selected initially, but AUv3 is not. AUv3 is installed as an app in `/Applications` and supersedes the
+enabled by default; VST2 and AUv3 start disabled. AUv3 is installed as an app in `/Applications` and supersedes the
 AudioUnit, which can break hosts that support only AUv2.
 
 On Windows, the installer uses the [Inno Setup](https://jrsoftware.org/isinfo.php) script
