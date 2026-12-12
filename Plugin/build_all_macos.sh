@@ -189,3 +189,5 @@ fi
 build macos11 1
 
 spliceAll "$PRODUCT_NAME"
+
+installer-mac/build_package.sh
