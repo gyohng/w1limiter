@@ -78,7 +78,8 @@ int main() {
             same = same && (fabsf(outL) > 0.9999f || a[i] == outL) &&
                    (fabsf(outR) > 0.9999f || a[HALF + i] == outR);
 
-            consistent = consistent && dry[0][i] == l && outL == l * gain[i] && outR == r * gain[i];
+            consistent = consistent && dry[0][i] == l && dry[1][i] == r && outL == l * gain[i] &&
+                         outR == r * gain[i] && inv[i] == 1.0f / gain[i];
 
             peak = fmaxf(peak, fmaxf(fabsf(outL), fabsf(outR)));
         }
