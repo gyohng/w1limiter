@@ -88,7 +88,7 @@ else()
     set(BUILDNUMBER 9999)
 endif()
 
-set(DEVELOPER_SIGNATURE "Developer ID Application")
+set(DEVELOPER_SIGNATURE "-")
 
 set(SOFTWARE_VERSION 1.0.${BUILDNUMBER})
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/version.txt" ${SOFTWARE_VERSION})
