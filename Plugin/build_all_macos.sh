@@ -3,8 +3,8 @@
 set -e
 
 # Set the project name and product name to match the CMake project
-CMAKE_PROJECT_NAME="MyAudioPlugin"
-PRODUCT_NAME="My Audio Plugin"
+CMAKE_PROJECT_NAME="W1Limiter"
+PRODUCT_NAME="W1 Limiter"
 DEVELOPER_SIGNATURE="Developer ID Application"
 
 # If you don't have PACE SDK installed, you can ignore this data

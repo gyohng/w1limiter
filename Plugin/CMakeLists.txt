@@ -90,10 +90,10 @@ endif()
 
 set(DEVELOPER_SIGNATURE "-")
 
-set(SOFTWARE_VERSION 1.0.${BUILDNUMBER})
+set(SOFTWARE_VERSION 3.1.${BUILDNUMBER})
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/version.txt" ${SOFTWARE_VERSION})
 
-project(MyAudioPlugin VERSION ${SOFTWARE_VERSION} LANGUAGES C CXX)
+project(W1Limiter VERSION ${SOFTWARE_VERSION} LANGUAGES C CXX)
 set(TargetName "${PROJECT_NAME}")
 
 if (NOT MIXER_ROOT_PROJECT)
@@ -152,17 +152,19 @@ juce_add_plugin(${TargetName}
     # ICON_SMALL ...
 
     # Change the values below to your own
-    PRODUCT_NAME "My Audio Plugin"
+    PRODUCT_NAME "W1 Limiter"
     COMPANY_NAME "George Yohng"
     COMPANY_COPYRIGHT "Copyright ${copysym}${thisyear} by George Yohng"
     COMPANY_WEBSITE "http://www.yohng.com"
 
-    BUNDLE_ID "com.yohng.plugintemplate"
-    PLUGIN_MANUFACTURER_CODE "YOHN"
-    PLUGIN_CODE "TMPL"
+    BUNDLE_ID "com.yohng.w1limiter"
+    PLUGIN_MANUFACTURER_CODE "4FNT"
+    PLUGIN_CODE "4FwL"
 
-    AAX_IDENTIFIER "com.yohng.plugintemplate.aax"
+    AAX_IDENTIFIER "com.yohng.w1limiter.aax"
     AAX_CATEGORY AAX_ePlugInCategory_Dynamics
+
+    VST3_CATEGORIES Fx Dynamics
 
     HARDENED_RUNTIME_ENABLED TRUE
     HARDENED_RUNTIME_OPTIONS "com.apple.security.device.audio-input"
@@ -172,7 +174,7 @@ juce_add_plugin(${TargetName}
     # for sandboxed apps and plugins to exchange data between each other on Mac
     # check JUCE's File::getContainerForSecurityApplicationGroupIdentifier
     APP_GROUPS_ENABLED TRUE
-    APP_GROUP_IDS "group.com.yohng.plugintemplate"
+    APP_GROUP_IDS "group.com.yohng.w1limiter"
 
     VST3_AUTO_MANIFEST ${VST3_HELPER}
 
@@ -207,7 +209,16 @@ endif()
 juce_generate_juce_header(${TargetName})
 
 juce_add_binary_data("${TargetName}_resources" SOURCES
-    resources/sample.txt
+    resources/background.jpg
+    resources/logo-isolated-small.png
+    resources/glow-globe.png
+    resources/handleh.png
+    resources/handlev.png
+    resources/ifont.ttf
+    resources/opensans.ttf
+    resources/tickbox.svg
+    resources/w1.svg
+    resources/up-right-from-square-solid.svg
 )
 
 # Change this to only include the modules you need
@@ -243,7 +254,11 @@ if (APPLE)
 endif()
 
 target_sources(${TargetName} PRIVATE
-    src/PluginDSP.cpp
+    src/PluginDSP.cpp src/PluginDSP.h
+    src/PluginGUI.cpp src/PluginGUI.h
+    src/paramsliders.cpp src/paramsliders.h
+    src/wcomponent.cpp src/wcomponent.h src/imageutils.h
+    src/resources.cpp src/resources.h
 )
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)

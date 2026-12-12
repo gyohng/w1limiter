@@ -2,8 +2,8 @@
 
 set -e
 
-CMAKE_PROJECT_NAME="MyAudioPlugin"
-PRODUCT_NAME="My Audio Plugin"
+CMAKE_PROJECT_NAME="W1Limiter"
+PRODUCT_NAME="W1 Limiter"
 
 # Pick your Microsoft Visual Studio version
 MSVS_VERSION="Visual Studio 17 2022"

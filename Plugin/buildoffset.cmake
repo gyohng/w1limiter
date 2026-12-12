@@ -2,4 +2,4 @@
 # this is required, because AudioUnit version code cannot handle
 # more than 255 subversions
 
-set(BUILDNUMBER_OFFSET 0)
+set(BUILDNUMBER_OFFSET 194)
