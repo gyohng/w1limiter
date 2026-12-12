@@ -3,10 +3,16 @@
 set -e
 
 CMAKE_PROJECT_NAME="W1Limiter"
-PRODUCT_NAME="W1 Limiter"
+CMAKE_PRODUCT_NAME="W1 Limiter"
+PRODUCT_NAME="George Yohng's W1 Limiter"
 
-# Pick your Microsoft Visual Studio version
-MSVS_VERSION="Visual Studio 17 2022"
+# Set BUILD_LEGACY=1 to include 32-bit x86; 0 builds x64 and ARM64 only
+BUILD_LEGACY="${BUILD_LEGACY:-1}"
+
+TARGETS="win64 arm64"
+if [ "$BUILD_LEGACY" = "1" ]; then
+    TARGETS="$TARGETS win32"
+fi
 
 MSVS_PATH="`"C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere" -latest -property installationPath`"
 set +e # workaround for busybox64 bash
@@ -41,7 +47,7 @@ cmake() {
     "$CMAKEPATH" "$@"
 }
 
-for platform in win64 win32; do
+for platform in $TARGETS; do
     cd "$MYDIR/build"
     rm -rf $platform
     mkdir -p $platform
@@ -55,34 +61,36 @@ for platform in win64 win32; do
     cmake --build . --config Release
 done
 
-# Creatin combined result
+# Assemble the combined output
 cd "$MYDIR/build"
 rm -rf output
 mkdir -p output
 cd output
 
-if [ -f "../win64/${CMAKE_PROJECT_NAME}_artefacts/Release/AAX/${PRODUCT_NAME}.aaxplugin/desktop.ini" ]; then
-    mkdir -p "${PRODUCT_NAME}.aaxplugin/Contents/x64"
-    mkdir -p "${PRODUCT_NAME}.aaxplugin/Contents/Win32"
+mkdir VST2
+cp ../win64/version.txt .
 
-    cp "../win64/${CMAKE_PROJECT_NAME}_artefacts/Release/AAX/${PRODUCT_NAME}.aaxplugin/"desktop.ini "${PRODUCT_NAME}.aaxplugin/"
-    cp "../win64/${CMAKE_PROJECT_NAME}_artefacts/Release/AAX/${PRODUCT_NAME}.aaxplugin/"Plugin.ico "${PRODUCT_NAME}.aaxplugin/"
-    cp "../win64/${CMAKE_PROJECT_NAME}_artefacts/Release/AAX/${PRODUCT_NAME}.aaxplugin/"Contents/x64/* "${PRODUCT_NAME}.aaxplugin/Contents/x64"
-    cp "../win32/${CMAKE_PROJECT_NAME}_artefacts/Release/AAX/${PRODUCT_NAME}.aaxplugin/"Contents/Win32/* "${PRODUCT_NAME}.aaxplugin/Contents/Win32"
-fi
+# Use the win64 icon and VST3 module information; add the other binaries below
+RELDIR="${CMAKE_PROJECT_NAME}_artefacts/Release"
+cp -r "../win64/$RELDIR/VST3/$CMAKE_PRODUCT_NAME.vst3" "$PRODUCT_NAME.vst3"
+cp -r "../win64/$RELDIR/AAX/$CMAKE_PRODUCT_NAME.aaxplugin" "$PRODUCT_NAME.aaxplugin"
 
-mkdir -p "${PRODUCT_NAME}.vst3/Contents/Resources"
-mkdir -p "${PRODUCT_NAME}.vst3/Contents/x86_64-win"
-mkdir -p "${PRODUCT_NAME}.vst3/Contents/x86-win"
+for platform in $TARGETS; do
+    case $platform in
+        win64) arch=x64 ;;
+        win32) arch=x86 ;;
+        arm64) arch=ARM64 ;;
+    esac
 
-cp "../win64/${CMAKE_PROJECT_NAME}_artefacts/Release/VST3/${PRODUCT_NAME}.vst3/"desktop.ini "${PRODUCT_NAME}.vst3/"
-cp "../win64/${CMAKE_PROJECT_NAME}_artefacts/Release/VST3/${PRODUCT_NAME}.vst3/"Plugin.ico "${PRODUCT_NAME}.vst3/"
-cp "../win64/${CMAKE_PROJECT_NAME}_artefacts/Release/VST3/${PRODUCT_NAME}.vst3/"Contents/Resources/* "${PRODUCT_NAME}.vst3/Contents/Resources"
-cp "../win64/${CMAKE_PROJECT_NAME}_artefacts/Release/VST3/${PRODUCT_NAME}.vst3/"Contents/x86_64-win/* "${PRODUCT_NAME}.vst3/Contents/x86_64-win"
-cp "../win32/${CMAKE_PROJECT_NAME}_artefacts/Release/VST3/${PRODUCT_NAME}.vst3/"Contents/x86-win/* "${PRODUCT_NAME}.vst3/Contents/x86-win"
+    src="../$platform/$RELDIR"
+    if [ $platform != win64 ]; then
+        cp -r "$src/VST3/$CMAKE_PRODUCT_NAME.vst3/Contents/"*-win "$PRODUCT_NAME.vst3/Contents"
+    fi
+    cp "$src/VST/$CMAKE_PRODUCT_NAME.dll" "VST2/$PRODUCT_NAME $arch.dll"
+done
 
-cp "../win64/${CMAKE_PROJECT_NAME}_artefacts/Release/VST/${PRODUCT_NAME}.dll" "${PRODUCT_NAME}64.dll"
-cp "../win32/${CMAKE_PROJECT_NAME}_artefacts/Release/VST/${PRODUCT_NAME}.dll" "${PRODUCT_NAME}32.dll"
+for f in "$PRODUCT_NAME".*/Contents/*/"$CMAKE_PRODUCT_NAME".*; do
+    mv "$f" "$(dirname "$f")/$PRODUCT_NAME.${f##*.}"
+done
 
-cp "../win64/${CMAKE_PROJECT_NAME}_artefacts/Release/Standalone/${PRODUCT_NAME}.exe" "${PRODUCT_NAME}64.exe"
-cp "../win32/${CMAKE_PROJECT_NAME}_artefacts/Release/Standalone/${PRODUCT_NAME}.exe" "${PRODUCT_NAME}32.exe"
+cd "$MYDIR"
