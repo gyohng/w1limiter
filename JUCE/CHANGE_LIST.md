@@ -3,6 +3,35 @@
 This file lists the more notable headline features. For more detailed info
 about changes and bugfixes please see the git log and BREAKING_CHANGES.md.
 
+## Version 9.0.7
+
+  - Added protection against malformed GIF and SVG images
+  - Added protection against malformed FLAC, MP3, Vorbis, Opus and CAF files
+  - Added protection against invalid input from VST2, VST3, AU and LV2 hosts
+  - Added protection against invalid data from VST2, VST3 and LV2 plug-ins
+  - Added protection against ZipFile entries written through symbolic links
+  - Restricted the image files that an SVG document can load
+  - Fixed overflows when handling very large strings, arrays and buffers
+  - Fixed hangs and out-of-bounds reads when drawing dashed lines
+  - Fixed file URLs created from UNC paths
+  - Fixed some Direct2D graphics device removal issues
+  - Fixed the handling of Windows OpenGL DPI changes
+  - Fixed AU plug-ins notifying hosts of non-parameter state changes
+
+## Version 9.0.6
+
+  - Updated the bundled AAX SDK to 2.10
+  - Added support for the AAX dynamic scale factor API
+  - Changed DropShadower to use a single window behind its owner
+  - Improved PopupMenu and TreeView accessibility
+  - Fixed File handling of UNC shares and drive-relative Windows paths
+  - Fixed multiple Android font loading and IME issues
+  - Fixed some macOS child window and popup menu ordering issues
+  - Fixed some Windows always-on-top window and plug-in scaling issues
+  - Fixed input-only WASAPI devices receiving no input
+  - Fixed a potential CoreMIDI use after free in plug-ins
+  - Added a custom include path option for the LADSPA host
+
 ## Version 9.0.5
 
   - Fixed some layout issues on the iPhone Duo
