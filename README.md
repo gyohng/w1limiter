@@ -130,6 +130,8 @@ On Windows, the installer uses the [Inno Setup](https://jrsoftware.org/isinfo.ph
 lets the user choose a folder for VST2. When 32-bit files have been built, they are installed in the
 corresponding 32-bit locations.
 
+Each installer displays the MIT licence, then the notices for the fonts and icon.
+
 ## Versions
 
 Versions have the form `3.1.N`, with N counting commits since `BUILDNUMBER_OFFSET` in

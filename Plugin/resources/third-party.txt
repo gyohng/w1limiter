@@ -1,0 +1,12 @@
+Third-party material included in the plugin
+
+Open Sans, Copyright 2020 The Open Sans Project Authors
+(https://github.com/googlefonts/opensans), licensed under the SIL Open Font License 1.1.
+
+The title typeface, derived from MgOpen Cosmetica, Copyright (c) 2004 by MAGENTA Ltd.,
+released under the MgOpen licence.
+
+An icon from Font Awesome Free 6.5.2, Copyright 2024 Fonticons, Inc., under CC BY 4.0
+(https://fontawesome.com/license/free).
+
+The complete text of both font licences is set out below.

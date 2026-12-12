@@ -13,7 +13,7 @@ AppPublisherURL=https://www.yohng.com/software/w1limit.html
 DefaultDirName={autopf}\{#AppName}
 DisableDirPage=yes
 DisableProgramGroupPage=yes
-LicenseFile=..\..\LICENSE
+LicenseFile=..\build\LICENSE.txt
 OutputDir=..\build
 OutputBaseFilename=w1limiter-{#AppVersion}-win
 Compression=lzma2
@@ -44,7 +44,7 @@ Name: "AAX"; Description: "AAX plug-in"; Types: full custom
 Name: "VST2"; Description: "VST2 plug-in"; Types: full
 
 [Files]
-Source: "..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\build\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 Source: "{#Output}.vst3\*"; DestDir: "{commoncf64}\VST3\{#AppName}.vst3"; Flags: ignoreversion recursesubdirs; Components: VST3; Check: Is64BitInstallMode
 #ifdef HAS_WIN32

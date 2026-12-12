@@ -58,7 +58,11 @@ component vst2 "$PRODUCT_NAME.vst" "/Library/Audio/Plug-Ins/VST" false "VST2 Plu
 component auv3 "$PRODUCT_NAME.app" "/Applications" false "AUv3 Plug-in" \
     "ONLY INSTALL IF YOU ABSOLUTELY NEED IT AND KNOW WHAT IT IS! Installing AUv3 will supplant AUv2 and break W1 Limiter AudioUnit support for Digital Performer and other non-AUv3 hosts."
 
-cp ../../LICENSE pkg/LICENSE.txt
+# licence page: the MIT text, followed by notices for the fonts and icon embedded in the plugin
+for f in ../../LICENSE ../resources/third-party.txt ../resources/opensans-OFL.txt ../resources/ifont-licence.txt; do
+    cat "$f"
+    printf '\n\n'
+done > pkg/LICENSE.txt
 
 cat > pkg/distribution.xml <<END
 <?xml version="1.0" encoding="utf-8"?>

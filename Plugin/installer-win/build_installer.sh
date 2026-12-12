@@ -39,5 +39,11 @@ if [ -f ../.windowsaccount ]; then
     set -- "$@" /DSIGN "/Ssigntool=\$q$TOOL\$q sign /tr http://timestamp.sectigo.com /sha1 $WINDOWS_SIGNID /td sha256 /fd sha256 \$f"
 fi
 
+# licence page: the MIT text, followed by notices for the fonts and icon embedded in the plugin
+for f in ../../LICENSE ../resources/third-party.txt ../resources/opensans-OFL.txt ../resources/ifont-licence.txt; do
+    cat "$f"
+    printf '\n\n'
+done > ../build/LICENSE.txt
+
 rm -f ../build/w1limiter-*-win.exe
 ../../tools/innosetup/ISCC.exe "$@" w1limiter.iss
