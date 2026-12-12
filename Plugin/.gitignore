@@ -3,3 +3,4 @@ msvs_project
 *.xcodeproj
 .paceaccount
 .appleaccount
+.windowsaccount

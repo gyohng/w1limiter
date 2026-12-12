@@ -94,3 +94,5 @@ for f in "$PRODUCT_NAME".*/Contents/*/"$CMAKE_PRODUCT_NAME".*; do
 done
 
 cd "$MYDIR"
+sh ./windows-sign_all.sh
+sh ./windows-sign_aax.sh
