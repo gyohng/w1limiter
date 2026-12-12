@@ -112,8 +112,6 @@ static Array<void*> activePlugins, activeUIs;
 
 static const AudioUnitPropertyID juceFilterObjectPropertyID = 0x1a45ffe9;
 
-template <> struct ContainerDeletePolicy<const __CFString>   { static void destroy (const __CFString* o) { if (o != nullptr) CFRelease (o); } };
-
 // make sure the audio processor is initialized before the AUBase class
 struct AudioProcessorHolder
 {
@@ -871,6 +869,15 @@ public:
 
     ComponentResult RestoreState (CFPropertyListRef inData) override
     {
+        if (inData == nullptr || CFGetTypeID (inData) != CFDictionaryGetTypeID())
+            return kAudioUnitErr_InvalidPropertyValue;
+
+        CFUniquePtr<CFStringRef> key (CFStringCreateWithCString (kCFAllocatorDefault, JUCE_STATE_DICTIONARY_KEY, kCFStringEncodingUTF8));
+        auto* data = static_cast<CFDataRef> (CFDictionaryGetValue ((CFDictionaryRef) inData, key.get()));
+
+        if (data != nullptr && CFGetTypeID (data) != CFDataGetTypeID())
+            return kAudioUnitErr_InvalidPropertyValue;
+
         const ScopedValueSetter<bool> scope { restoringState, true };
 
         {
@@ -904,31 +911,18 @@ public:
                 return err;
         }
 
-        if (juceFilter != nullptr)
+        if (juceFilter != nullptr && data != nullptr)
         {
-            CFDictionaryRef dict = (CFDictionaryRef) inData;
-            CFDataRef data = nullptr;
+            const int numBytes = (int) CFDataGetLength (data);
+            const juce::uint8* const rawBytes = CFDataGetBytePtr (data);
 
-            CFUniquePtr<CFStringRef> key (CFStringCreateWithCString (kCFAllocatorDefault, JUCE_STATE_DICTIONARY_KEY, kCFStringEncodingUTF8));
-
-            bool valuePresent = CFDictionaryGetValueIfPresent (dict, key.get(), (const void**) &data);
-
-            if (valuePresent)
+            if (numBytes > 0)
             {
-                if (data != nullptr)
-                {
-                    const int numBytes = (int) CFDataGetLength (data);
-                    const juce::uint8* const rawBytes = CFDataGetBytePtr (data);
-
-                    if (numBytes > 0)
-                    {
-                       #if JUCE_AU_WRAPPERS_SAVE_PROGRAM_STATES
-                        juceFilter->setCurrentProgramStateInformation (rawBytes, numBytes);
-                       #else
-                        juceFilter->setStateInformation (rawBytes, numBytes);
-                       #endif
-                    }
-                }
+               #if JUCE_AU_WRAPPERS_SAVE_PROGRAM_STATES
+                juceFilter->setCurrentProgramStateInformation (rawBytes, numBytes);
+               #else
+                juceFilter->setStateInformation (rawBytes, numBytes);
+               #endif
             }
         }
 
@@ -1130,28 +1124,26 @@ public:
         if (outStrings == nullptr)
             return noErr;
 
-        if (inScope == kAudioUnitScope_Global && juceFilter != nullptr)
-        {
-            if (auto* param = getParameterForAUParameterID (inParameterID))
-            {
-                if (param->isDiscrete())
-                {
-                    auto index = LegacyAudioParameter::getParamIndex (*juceFilter, param);
+        if (inScope != kAudioUnitScope_Global || juceFilter == nullptr)
+            return kAudioUnitErr_InvalidParameter;
 
-                    if (auto* valueStrings = parameterValueStringArrays[index])
-                    {
-                        *outStrings = CFArrayCreate (nullptr,
-                                                     (const void **) valueStrings->getRawDataPointer(),
-                                                     valueStrings->size(),
-                                                     nullptr);
+        auto* param = getParameterForAUParameterID (inParameterID);
 
-                        return noErr;
-                    }
-                }
-            }
-        }
+        if (param == nullptr || ! param->isDiscrete())
+            return kAudioUnitErr_InvalidParameter;
 
-        return kAudioUnitErr_InvalidParameter;
+        const auto index = LegacyAudioParameter::getParamIndex (*juceFilter, param);
+
+        if (! isPositiveAndBelow (index, parameterValueStringArrays.size()))
+            return kAudioUnitErr_InvalidParameter;
+
+        auto* valueStrings = parameterValueStringArrays.getReference (index).get();
+
+        if (valueStrings == nullptr)
+            return kAudioUnitErr_InvalidParameter;
+
+        *outStrings = CFArrayCreateCopy (nullptr, valueStrings);
+        return noErr;
     }
 
     ComponentResult GetParameter (AudioUnitParameterID inID,
@@ -1663,9 +1655,11 @@ public:
         if (chosenPresetNumber >= numPrograms)
             return kAudioUnitErr_InvalidProperty;
 
+        const auto managedProgramName = makeCFUniquePtr (juceFilter->getProgramName (chosenPresetNumber).toCFString());
+
         AUPreset chosenPreset;
         chosenPreset.presetNumber = chosenPresetNumber;
-        chosenPreset.presetName = juceFilter->getProgramName (chosenPresetNumber).toCFString();
+        chosenPreset.presetName = managedProgramName.get();
 
         juceFilter->setCurrentProgram (chosenPresetNumber);
         SetAFactoryPresetAsCurrent (chosenPreset);
@@ -2024,6 +2018,9 @@ private:
             if (details.programChanged)
                 flags |= programChangedFlag;
 
+            if (details.nonParameterStateChanged)
+                flags |= nonParameterStateChangedFlag;
+
             if (flags != 0)
             {
                 callbackFlags.fetch_or (flags);
@@ -2049,9 +2046,10 @@ private:
                 owner.PropertyChanged (kAudioUnitProperty_ParameterInfo, kAudioUnitScope_Global, 0);
             }
 
+            // Sent for non parameter state changes, and for other types of changes too
             owner.PropertyChanged (kAudioUnitProperty_ClassInfo, kAudioUnitScope_Global, 0);
 
-            if ((flags & programChangedFlag) != 0)
+            if ((flags & programChangedFlag) != 0 || (flags & nonParameterStateChangedFlag) != 0)
             {
                 owner.refreshCurrentPreset();
                 owner.PropertyChanged (kAudioUnitProperty_PresentPreset, kAudioUnitScope_Global, 0);
@@ -2060,9 +2058,10 @@ private:
 
         JuceAU& owner;
 
-        static constexpr int latencyChangedFlag       = 1 << 0,
-                             parameterInfoChangedFlag = 1 << 1,
-                             programChangedFlag       = 1 << 2;
+        static constexpr int latencyChangedFlag           = 1 << 0,
+                             parameterInfoChangedFlag     = 1 << 1,
+                             programChangedFlag           = 1 << 2,
+                             nonParameterStateChangedFlag = 1 << 3;
 
         std::atomic<int> callbackFlags { 0 };
     };
@@ -2122,7 +2121,7 @@ private:
     AudioUnitHelpers::ChannelRemapper mapper;
 
     //==============================================================================
-    OwnedArray<OwnedArray<const __CFString>> parameterValueStringArrays;
+    Array<CFUniquePtr<CFArrayRef>> parameterValueStringArrays;
 
     //==============================================================================
     AudioProcessorParameter* bypassParam = nullptr;
@@ -2403,7 +2402,7 @@ private:
 
         for (auto* param : juceParameters)
         {
-            OwnedArray<const __CFString>* stringValues = nullptr;
+            CFUniquePtr<CFMutableArrayRef> stringValues;
 
             auto initialValue = param->getValue();
             bool paramIsLegacy = dynamic_cast<LegacyAudioParameter*> (param) != nullptr;
@@ -2411,8 +2410,7 @@ private:
             if (param->isDiscrete() && (! forceUseLegacyParamIDs))
             {
                 const auto numSteps = param->getNumSteps();
-                stringValues = new OwnedArray<const __CFString>();
-                stringValues->ensureStorageAllocated (numSteps);
+                stringValues.reset (CFArrayCreateMutable (nullptr, numSteps, &kCFTypeArrayCallBacks));
 
                 const auto maxValue = getMaximumParameterValue (param);
 
@@ -2430,14 +2428,14 @@ private:
                 for (int i = 0; i < numSteps; ++i)
                 {
                     auto value = (float) i / maxValue;
-                    stringValues->add (CFStringCreateCopy (nullptr, (getTextValue (value).toCFString())));
+                    CFArrayAppendValue (stringValues.get(), makeCFUniquePtr (getTextValue (value).toCFString()).get());
                 }
             }
 
             if (paramIsLegacy)
                 param->setValue (initialValue);
 
-            parameterValueStringArrays.add (stringValues);
+            parameterValueStringArrays.add (std::move (stringValues));
         }
 
         if ((bypassParam = juceFilter->getBypassParameter()) != nullptr)
@@ -2587,10 +2585,11 @@ private:
 
         const int currentProgramNumber = juceFilter->getCurrentProgram();
         const String currentProgramName = juceFilter->getProgramName (currentProgramNumber);
+        const auto managedProgramName = makeCFUniquePtr (currentProgramName.toCFString());
 
         AUPreset currentPreset;
         currentPreset.presetNumber = currentProgramNumber;
-        currentPreset.presetName = currentProgramName.toCFString();
+        currentPreset.presetName = managedProgramName.get();
 
         SetAFactoryPresetAsCurrent (currentPreset);
     }
