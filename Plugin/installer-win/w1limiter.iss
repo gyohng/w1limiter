@@ -18,9 +18,9 @@ OutputDir=..\build
 OutputBaseFilename=w1limiter-{#AppVersion}-win
 Compression=lzma2
 SolidCompression=yes
-ArchitecturesInstallIn64BitMode=x64compatible
+ArchitecturesInstallIn64BitMode=win64
 #ifndef HAS_WIN32
-ArchitecturesAllowed=x64compatible
+ArchitecturesAllowed=win64
 #endif
 PrivilegesRequired=admin
 WizardStyle=modern
@@ -51,11 +51,12 @@ Source: "{#Output}.vst3\*"; DestDir: "{commoncf64}\VST3\{#AppName}.vst3"; Flags:
 Source: "{#Output}.vst3\*"; DestDir: "{commoncf32}\VST3\{#AppName}.vst3"; Flags: ignoreversion recursesubdirs; Components: VST3
 #endif
 
+; x64 files are omitted on Arm64 Windows 10 because it cannot run them
 #ifdef HAS_AAX
-Source: "{#Output}.aaxplugin\*"; DestDir: "{commoncf64}\Avid\Audio\Plug-Ins\{#AppName}.aaxplugin"; Flags: ignoreversion recursesubdirs; Components: AAX; Check: Is64BitInstallMode
+Source: "{#Output}.aaxplugin\*"; DestDir: "{commoncf64}\Avid\Audio\Plug-Ins\{#AppName}.aaxplugin"; Flags: ignoreversion recursesubdirs; Components: AAX; Check: IsX64Compatible
 #endif
 
-Source: "..\build\output\VST2\{#AppName} x64.dll"; DestDir: "{code:GetVST2Dir|64}"; Flags: ignoreversion; Components: VST2; Check: Is64BitInstallMode
+Source: "..\build\output\VST2\{#AppName} x64.dll"; DestDir: "{code:GetVST2Dir|64}"; Flags: ignoreversion; Components: VST2; Check: IsX64Compatible
 Source: "..\build\output\VST2\{#AppName} ARM64.dll"; DestDir: "{code:GetVST2Dir|64}"; Flags: ignoreversion; Components: VST2; Check: IsArm64
 #ifdef HAS_WIN32
 Source: "..\build\output\VST2\{#AppName} x86.dll"; DestDir: "{code:GetVST2Dir|32}"; Flags: ignoreversion; Components: VST2
