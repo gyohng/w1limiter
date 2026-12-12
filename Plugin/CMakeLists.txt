@@ -75,6 +75,10 @@ if (USE_BUILDNUMBER)
         ERROR_QUIET)
 
     math(EXPR BUILDNUMBER "${BUILDNUMBER} - ${BUILDNUMBER_OFFSET}")
+    if (BUILDNUMBER LESS 0)
+        # Source archives and shallow clones may lack a usable commit count
+        set(BUILDNUMBER 0)
+    endif()
     if (BUILDNUMBER GREATER 255)
         message(FATAL_ERROR 
             "We ran out of subversions (${BUILDNUMBER} > 255)\n"
