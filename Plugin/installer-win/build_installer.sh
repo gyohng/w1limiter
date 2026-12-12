@@ -1,9 +1,8 @@
 #!/bin/sh
 
-# Creates the Windows installer from the files left in build/output by
-# windows-build_all.sh, using the Inno Setup compiler supplied in tools/. Both the
-# installer and uninstaller are signed if .windowsaccount sets WINDOWS_SIGNID to a
-# certificate thumbprint.
+# Builds the Windows installer from what windows-build_all.sh leaves in build/output,
+# with the Inno Setup compiler bundled under tools/. If .windowsaccount is present,
+# windows-sign_all.sh signs both the installer and the uninstaller.
 
 set -e
 
@@ -28,15 +27,8 @@ if [ ! -d "$OUT"/*.unsigned.aaxplugin ]; then
 fi
 
 if [ -f ../.windowsaccount ]; then
-    . ../.windowsaccount
-
-    TOOL="C:/Program Files (x86)/Windows Kits/10/App Certification Kit/signtool.exe"
-
-    if [ ! -f "$TOOL" ]; then
-        TOOL="$(ls "C:/Program Files (x86)/Windows Kits/10/bin/"*/x64/signtool.exe | tail -n 1)"
-    fi
-
-    set -- "$@" /DSIGN "/Ssigntool=\$q$TOOL\$q sign /tr http://timestamp.sectigo.com /sha1 $WINDOWS_SIGNID /td sha256 /fd sha256 \$f"
+    TOOL="$MYDIR/../windows-sign_all.sh"
+    set -- "$@" /DSIGN "/Ssigntool=\$q$MYDIR/../../tools/busybox64.exe\$q sh \$q$TOOL\$q \$f"
 fi
 
 # licence page: the MIT text, followed by notices for the fonts and icon embedded in the plugin

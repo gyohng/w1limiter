@@ -1,7 +1,11 @@
 #!/bin/sh
 
-# Sign the plugin binaries in build/output using the certificate thumbprint
-# stored as WINDOWS_SIGNID in .windowsaccount. Skip signing if it is absent.
+# Signs the files named on the command line, or, when none are given, the plugin
+# binaries under build/output. The certificate thumbprint is read from WINDOWS_SIGNID
+# in .windowsaccount; without that setting, no signing happens.
+#
+# With a hardware token, signing needs no password if .windowsaccount also gives
+# WINDOWS_CSP (the token's provider) and WINDOWS_KEY='[{{password}}]=container'.
 
 set -e
 
@@ -30,12 +34,25 @@ if [ ! -f "$SIGNTOOL" ]; then
     exit -1
 fi
 
-for p in build/output/*.vst3/Contents/*-win/*.vst3 build/output/VST2/*.dll; do
+if [ "$#" -eq 0 ]; then
+    set -- build/output/*.vst3/Contents/*-win/*.vst3 build/output/VST2/*.dll
+fi
+
+# signtool only accepts the token's key alongside a certificate file
+if [ -n "$WINDOWS_CSP" ]; then
+    certutil -f -user -store My "$WINDOWS_SIGNID" build/signing.cer > /dev/null
+fi
+
+sign() {
+    "$SIGNTOOL" sign /tr http://timestamp.sectigo.com /td sha256 /fd sha256 "$@"
+}
+
+for p in "$@"; do
     if [ -f "$p" ]; then
-        "$SIGNTOOL" sign \
-            /tr http://timestamp.sectigo.com \
-            /sha1 "$WINDOWS_SIGNID" \
-            /td sha256 /fd sha256 \
-            "$p"
+        if [ -n "$WINDOWS_CSP" ]; then
+            sign /f build/signing.cer /csp "$WINDOWS_CSP" /kc "$WINDOWS_KEY" "$p"
+        else
+            sign /sha1 "$WINDOWS_SIGNID" "$p"
+        fi
     fi
 done

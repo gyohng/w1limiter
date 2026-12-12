@@ -113,6 +113,12 @@ Installer* certificate signs the package; both certificates are found in the key
 then notarised and stapled. Windows signing uses the certificate identified by the thumbprint in the
 certificate store, applying it to the plugins, installer and uninstaller.
 
+When you use a certificate on a hardware token, it wants the token's password for every file you
+sign. To sign without anyone at the keyboard, put `WINDOWS_CSP=` (set to the token's provider) and
+`WINDOWS_KEY='[{{password}}]=container'` in `.windowsaccount`; running
+`certutil -user -store -v My <thumbprint>` shows you the provider and the key container. These
+settings are not used for PACE signing of AAX.
+
 PACE signing also requires a certificate for the platform, so `.paceaccount` must be used alongside
 `.appleaccount` or `.windowsaccount`. The wrap configuration GUID near the start of
 `Plugin/build_all_macos.sh` and `Plugin/windows-sign_aax.sh` is specific to this product; substitute
