@@ -27,7 +27,7 @@ if (NOT USE_XCODE)
     elseif (BUILD_MACOS11)
         set(CMAKE_OSX_SYSROOT "$ENV{HOME}/MacOSX-SDKs/MacOSX11.3.sdk" CACHE STRING "" FORCE)
         set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "" FORCE)
-    else()
+    elseif (APPLE)
         set(CMAKE_OSX_SYSROOT "$ENV{HOME}/MacOSX-SDKs/MacOSX10.13.sdk" CACHE STRING "" FORCE)
         set(LEGACY_MACOS_SDK 1)
         # The 10.13 SDK libc++ stub does not re-export ___cxa_deleted_virtual
