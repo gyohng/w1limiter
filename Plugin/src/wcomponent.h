@@ -14,8 +14,6 @@ public:
     virtual void tick(int frameCounter);
     virtual void tick();
 
-    //void fadeout(double factor = 0.7);
-
     Font getFont(Typeface *typeface, double size);
     static Font getFont(double sc, Typeface *typeface, double size);
 

@@ -245,19 +245,6 @@ void PluginDSP::doProcess(AudioBuffer<double> &buffer, int nch) {
 
 
 void PluginDSP::processBlock(AudioBuffer<double> &buffer, MidiBuffer &) {
-//    const double th = Decibels::decibelsToGain(double(*thresh));
-//    const double invThresh = 1.0 / th;
-//    const double outGain = invThresh * Decibels::decibelsToGain(double(*ceiling));
-//
-//    const double attackCoeff = 1.0 - pow(0.1, 1000.0 / (*attack * getSampleRate()));
-//    const double releaseCoeff = 1.0 - pow(0.1, 1000.0 / (*release * getSampleRate()));
-//    const int holdSamples = int(*hold * getSampleRate() / 1000.0);
-//
-//    auto *sampL = buffer.getWritePointer(0);
-//    auto *sampR = buffer.getNumChannels() > 1 ? buffer.getWritePointer(1) : sampL;
-
-//    const auto numSamples = buffer.getNumSamples();
-
     int nChan = buffer.getNumChannels();
     if (nChan > MAX_CHAN) nChan = MAX_CHAN;
 
@@ -386,7 +373,6 @@ bool PluginDSP::legacyLoad1(const unsigned char *buf, int size) {
             if (v < a) v = a;
             *ceiling = float(20.0 * log10(v));
         } else if (paramName == "release") {
-            //*p_velcurve = p_velcurve->convertFrom0to1(value);
             double v = 0.001 * pow(5.0 / 0.001, std::clamp(double(x), 0.0, 1.0));
             *release = float(v);
         } else if (paramName == "adaptRelease") {
@@ -519,30 +505,7 @@ bool PluginDSP::legacyLoad0(const unsigned char *data, int size) {
                     ptr += 4; // param index
                     int val = *(int32_LE *) ptr;
                     ptr += 4; // value
-
-                    /*
-                    switch (paramIdx) {
-                        // case 5: limiterOn = !!val; break;
-                        // case 6: useSympathetic = !!val; break;
-                        // case 7: cpuIntensive = !!val; break;
-                    }
-                    */
                 } else if (type == EXTENSION) {
-                    /*
-                    const char *extname=ptr; ptr+=64;
-
-                    int         extSize = *(int32_LE *)ptr; ptr+=4; // param index
-                    const char *extData = ptr;
-
-                    if (strcmp(extname,"loadbank_name")==0)
-                    {
-                        extension("loadBank",(void*)extData,extSize,EXT_READONLY);
-                    }else
-                    if (strcmp(extname,"loadpatch")==0)
-                    {
-                        extension("loadPatch",(void*)extData,extSize,EXT_READONLY);
-                    }
-                    */
                 }
             }
 

@@ -20,22 +20,6 @@ void WComponent::tick(int frameCounter) {
 void WComponent::tick() {
 }
 
-//void WComponent::fadeout(double factor) {
-//    Component *parent = getParentComponent();
-//    auto *gui = dynamic_cast<PluginGUI *>(parent);
-//    auto bounds = getBoundsInParent();
-//    while (parent && !gui) {
-//        auto b2 = parent->getBoundsInParent();
-//        bounds = bounds.transformedBy(parent->getTransform());
-//        bounds.setX(bounds.getX() + b2.getX());
-//        bounds.setY(bounds.getY() + b2.getY());
-//        parent = parent->getParentComponent();
-//        gui = dynamic_cast<PluginGUI *>(parent);
-//    }
-//    if (!parent) return;
-//    gui->fadeoutRect(bounds, factor);
-//}
-
 void WComponent::mouseDown(const MouseEvent &event) {
     if (mouseDownHandler) {
         if (!mouseDownHandler(event))

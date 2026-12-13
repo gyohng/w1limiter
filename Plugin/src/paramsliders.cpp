@@ -324,36 +324,6 @@ void Slider1H::paint(Graphics &g) {
     auto v = double(getWidth() - handleLength) * cvalue;
     setImageResamplingCrisp(g);
 
-//    if (drawTrack) {
-//        static array<Colour, 7> colours = {
-//            Colour(0xFFFFFFFF),
-//            Colour(0xFFdbecfe),
-//            Colour(0xFF96caf6),
-//            Colour(0xFF5abef7),
-//            Colour(0xFF6bc4f9),
-//            Colour(0xFF81cef1),
-//            Colour(0xFF91c8e8)};
-//
-//        auto height = getHeight();
-//        for (int i = 0; i < (int) colours.size(); i++) {
-//            g.setColour(colours[i]);
-//            g.fillRect(float(i + 7), float(height - 3 - v), 1.0f, float(v));
-//        }
-////
-////        if (Xalpha>0.001)
-////        {
-////            p.push();
-////            p.operator=Painter.ADD;
-////
-////            for(var i=0;i<colors.len();i++)
-////            {
-////                p.setColor(colors[i],Xalphaint);
-////                p.rect(i+7,height-3-v,1,v);
-////                p.fill();
-////            }
-////            p.pop();
-////        }
-//    }
     if (drawTrack) {
         static array<Colour, 8> colours = {
             Colour(0xFFFFFFFF),
