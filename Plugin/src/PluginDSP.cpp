@@ -142,7 +142,7 @@ void PluginDSP::doProcess(AudioBuffer<double> &buffer, int nch) {
             if (gd > 1.0) gd = 1.0; else if (gd < 0) gd = 0;
 
 
-            // interpolation of the approximate formula used in waves tangent calculation
+            // interpolation of the approximate formula used in tangent calculation
 
             ar_tan = (ar_det > ub1 ? exp(-1.0) : exp((-2.0 / 44100) / sqr(sqr(ar_det + (0.004 - 1.0))))) *
 
