@@ -96,9 +96,7 @@ file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/version.txt" ${SOFTWARE_VERSION})
 project(W1Limiter VERSION ${SOFTWARE_VERSION} LANGUAGES C CXX)
 set(TargetName "${PROJECT_NAME}")
 
-if (NOT MIXER_ROOT_PROJECT)
 add_subdirectory(../JUCE JUCE)
-endif()
 
 #use built-in VST SDKs 
 juce_set_vst2_sdk_path("${CMAKE_CURRENT_LIST_DIR}/../JUCE/modules/juce_audio_processors_headless/format_types/VST3_SDK")
