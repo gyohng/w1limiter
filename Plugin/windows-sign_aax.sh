@@ -9,7 +9,9 @@ set -e
 # This one is safe to put here, please change in place
 PACE_WCGUID=514A4120-202E-11EF-8A3D-00505692C25A
 
-WRAPTOOL="$(ls "C:/Program Files (x86)/PACEAntiPiracy/Eden/Fusion/Versions/"*/wraptool.exe 2>/dev/null | sed -n '$p')"
+WRAPTOOL="$(ls "C:/Program Files"*/PACEAntiPiracy/Eden/Fusion/Versions/*/wraptool.exe \
+               "C:/Program Files"*/PACEAntiPiracy/Eden/Fusion/Versions/*/bin/wraptool.exe \
+               2>/dev/null | sed -n '$p')"
 
 set +e
 MYDIR="$(dirname "$0")"
@@ -32,14 +34,17 @@ fi
 . ./.paceaccount
 . ./.windowsaccount
 
+# wraptool 6 only signs a bundle where it sits. windows-signtool.bat serves as signtool,
+# so a certificate held on a hardware token works here as well.
 "$WRAPTOOL" \
     sign --verbose --strip on \
     --account "$PACE_ACCOUNT" --password "$PACE_PASSWORD" \
     --wcguid "$PACE_WCGUID" \
     --extrasigningoptions "digest_sha256" \
     --signid "$WINDOWS_SIGNID" \
+    --signtool "$MYDIR/windows-signtool.bat" \
     --in "build/output/$RAW" \
-    --out "build/output/$OUT" \
+    --out "build/output/$RAW" \
     --autoinstall on
 
-rm -rf "build/output/$RAW"
+mv "build/output/$RAW" "build/output/$OUT"
