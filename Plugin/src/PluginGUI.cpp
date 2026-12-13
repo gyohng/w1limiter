@@ -98,7 +98,7 @@ PluginGUI::PluginGUI(PluginDSP &p) : AudioProcessorEditorCleanupChildren(p), dsp
     scaledParent->setSize(600, 295);
     addAndMakeVisible(scaledParent.get());
 
-    limiterVersionString = String::formatted("George Yohng's   W1 Limiter   %s", res::versionString.toRawUTF8());
+    limiterVersionString = String("George Yohng's   W1 Limiter   ") + res::versionString;
 
     scaledParent->paintBackground = [&](Graphics &g) {
         auto scale = g.getInternalContext().getPhysicalPixelScaleFactor();
