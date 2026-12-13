@@ -154,7 +154,7 @@ juce_add_plugin(${TargetName}
     PRODUCT_NAME "W1 Limiter"
     COMPANY_NAME "George Yohng"
     COMPANY_COPYRIGHT "Copyright ${copysym}${thisyear} by George Yohng"
-    COMPANY_WEBSITE "http://www.yohng.com"
+    COMPANY_WEBSITE "https://www.yohng.com"
 
     BUNDLE_ID "com.yohng.w1limiter"
     PLUGIN_MANUFACTURER_CODE "4FNT"
@@ -355,7 +355,7 @@ if (APPLE)
 
     # Note: do not pay attention to the warnings that say that some object files
     # were built for newer macOS version (10.13) than being linked (10.9),
-    # this is intended, and this allows the same binary to be reused for diffrent
+    # this is intended, and this allows the same binary to be reused for different
     # macOS versions.
 
     if (HAS_AAX)

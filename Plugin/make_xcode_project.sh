@@ -10,7 +10,7 @@ fi
 
 if ! which ccache >/dev/null; then 
     echo Error: ccache not found
-    echo install: brew install cccache
+    echo install: brew install ccache
     exit 1
 fi
 
